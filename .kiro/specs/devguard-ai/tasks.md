@@ -6,7 +6,7 @@ Implement DevGuard AI in 17 top-level groups, working from infrastructure outwar
 
 ## Tasks
 
-- [ ] 1. Project scaffolding and configuration
+- [x] 1. Project scaffolding and configuration
   - [ ] 1.1. Initialise the Backend as a Node.js / TypeScript project: `npm init`, install Express, Mongoose, ioredis, express-session, connect-mongo, cors, dotenv, and their `@types`
     _Requirements: 11.1_
   - [ ] 1.2. Initialise the Frontend as a Next.js 14 TypeScript project with Tailwind CSS using `create-next-app`
