@@ -22,7 +22,7 @@ Implement DevGuard AI in 17 top-level groups, working from infrastructure outwar
   - [ ] 1.7. Configure the CORS middleware to allow requests only from the configured Dashboard origin
     _Requirements: 11.3_
 
-- [ ] 2. Data models
+- [x] 2. Data models
   - [ ] 2.1. Define the `User` Mongoose schema (`githubId`, `login`, `avatarUrl`, `accessToken`, timestamps) with a unique index on `githubId`
     _Requirements: 1.2_
   - [ ] 2.2. Define the `Repository` Mongoose schema (`owner` ref, `githubRepoId`, `fullName`, `webhookId`, `lastReviewedAt`) with indexes on `owner` and unique on `fullName`
@@ -30,7 +30,7 @@ Implement DevGuard AI in 17 top-level groups, working from infrastructure outwar
   - [ ] 2.3. Define the `AuditLog` Mongoose schema with the embedded `Finding` sub-schema, compound index on `{ repoFullName, createdAt: -1 }`, and unique index on `deliveryId`
     _Requirements: 7.1_
 
-- [ ] 3. Backend middleware
+- [x] 3. Backend middleware
   - [ ] 3.1. Implement `verifySignature` middleware: capture raw body buffer before `express.json()`, compute `sha256=<hex>` HMAC, compare using `crypto.timingSafeEqual`, return 401 on failure
     _Requirements: 3.1, 3.2_
   - [ ] 3.2. Implement `deduplicateDelivery` middleware: read `X-GitHub-Delivery`, run Redis `SET NX EX 86400`, return 200 immediately if the key already existed

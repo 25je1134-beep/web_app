@@ -12,6 +12,30 @@
         "chatSessionId": "sess_7180139f-27b9-4231-8102-46d62ec76c15",
         "timestamp": 1797349171040
       }
+    ],
+    "2. Data models": [
+      {
+        "executionId": "17744c1a-27ac-4d51-a397-e9bc8a4de8e9",
+        "chatSessionId": "sess_476fb9d5-2876-4220-8a1f-d18161bedb9e",
+        "timestamp": 1797350146666
+      },
+      {
+        "executionId": "17744c1a-27ac-4d51-a397-e9bc8a4de8e9",
+        "chatSessionId": "sess_476fb9d5-2876-4220-8a1f-d18161bedb9e",
+        "timestamp": 1797350244277
+      }
+    ],
+    "3. Backend middleware": [
+      {
+        "executionId": "ac4e3d49-e0eb-4c23-80ba-e76833df590f",
+        "chatSessionId": "sess_a118e3e8-5eb2-412c-8093-09c683fa4b51",
+        "timestamp": 1797350381267
+      },
+      {
+        "executionId": "ac4e3d49-e0eb-4c23-80ba-e76833df590f",
+        "chatSessionId": "sess_a118e3e8-5eb2-412c-8093-09c683fa4b51",
+        "timestamp": 1797350550053
+      }
     ]
   }
 }
