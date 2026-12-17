@@ -6,6 +6,7 @@ import { User } from '../models/User';
 import '../types/session';
 
 const router = Router();
+const dashboardOrigin = process.env.DASHBOARD_ORIGIN || 'http://localhost:3000';
 
 /**
  * GET /api/auth/github
@@ -49,12 +50,12 @@ router.get('/github/callback', async (req: Request, res: Response): Promise<void
   // GitHub returned an error (e.g. user denied access)
   if (error) {
     const params = new URLSearchParams({ error });
-    res.redirect(`/?${params.toString()}`);
+    res.redirect(`${dashboardOrigin}/?${params.toString()}`);
     return;
   }
 
   if (!code) {
-    res.redirect('/?error=missing_code');
+    res.redirect(`${dashboardOrigin}/?error=missing_code`);
     return;
   }
 
@@ -83,7 +84,7 @@ router.get('/github/callback', async (req: Request, res: Response): Promise<void
     if (!tokenData.access_token) {
       const msg = tokenData.error_description ?? tokenData.error ?? 'token_exchange_failed';
       const params = new URLSearchParams({ error: msg });
-      res.redirect(`/?${params.toString()}`);
+      res.redirect(`${dashboardOrigin}/?${params.toString()}`);
       return;
     }
 
@@ -100,7 +101,7 @@ router.get('/github/callback', async (req: Request, res: Response): Promise<void
 
     if (!userRes.ok) {
       const params = new URLSearchParams({ error: 'github_user_fetch_failed' });
-      res.redirect(`/?${params.toString()}`);
+      res.redirect(`${dashboardOrigin}/?${params.toString()}`);
       return;
     }
 
@@ -128,10 +129,10 @@ router.get('/github/callback', async (req: Request, res: Response): Promise<void
       req.session.save((err) => (err ? reject(err) : resolve()));
     });
 
-    res.redirect('/dashboard');
+    res.redirect(`${dashboardOrigin}/dashboard`);
   } catch (err) {
     console.error('[auth] OAuth callback error:', err);
-    res.redirect('/?error=internal_error');
+    res.redirect(`${dashboardOrigin}/?error=internal_error`);
   }
 });
 
@@ -151,7 +152,7 @@ router.post('/logout', (req: Request, res: Response): void => {
     // Clear the cookie regardless of destroy outcome so the browser
     // does not retain a dangling session identifier.
     res.clearCookie('connect.sid');
-    res.redirect('/');
+    res.redirect(dashboardOrigin);
   });
 });
 

@@ -11,6 +11,32 @@ import '../types/session';
 const router = Router();
 
 /**
+ * GET /api/repos/available
+ *
+ * Lists repositories accessible to the authenticated GitHub user.
+ */
+router.get('/available', requireAuth, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const user = await User.findById(req.session.userId);
+    if (!user) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
+
+    const repos = await GitHubService.listUserRepos(user.accessToken);
+    res.json(repos);
+  } catch (err) {
+    if (err instanceof GitHubApiError) {
+      res.status(422).json({ error: err.message });
+      return;
+    }
+
+    console.error('[repos] GET /available error:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+/**
  * GET /api/repos  (protected)
  *
  * Returns all repositories registered by the authenticated user.

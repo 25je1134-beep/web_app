@@ -122,32 +122,32 @@ Implement DevGuard AI in 17 top-level groups, working from infrastructure outwar
   - [ ] 13.8. Write integration tests with Supertest + `mongodb-memory-server` + `ioredis-mock`: full pipeline creates AuditLog; duplicate delivery creates no new entry; 11th rate-limit call creates error entry; protected route without session returns 401
     _Requirements: 3.4, 5.4, 7.1, 1.5_
 
-- [ ] 14. Next.js Dashboard — foundation
-  - [ ] 14.1. Implement root `layout.tsx` and login `page.tsx`: "Sign in with GitHub" button linking to `/api/auth/github`; redirect to `/dashboard` when session cookie is present
+- [x] 14. Next.js Dashboard — foundation
+  - [x] 14.1. Implement root `layout.tsx` and login `page.tsx`: "Sign in with GitHub" button linking to `/api/auth/github`; redirect to `/dashboard` when session cookie is present
     _Requirements: 1.1_
-  - [ ] 14.2. Implement `dashboard/layout.tsx` auth guard as a Server Component: call `/api/auth/me`, redirect to `/` on 401
+  - [x] 14.2. Implement `dashboard/layout.tsx` auth guard as a Server Component: call `/api/auth/me`, redirect to `/` on 401
     _Requirements: 1.5_
-  - [ ] 14.3. Implement `SeverityBadge` client component: colour-coded pill mapping severity to Tailwind classes
+  - [x] 14.3. Implement `SeverityBadge` client component: colour-coded pill mapping severity to Tailwind classes
     _Requirements: 8.2_
 
-- [ ] 15. Next.js Dashboard — repositories
-  - [ ] 15.1. Implement `RepoList` Server Component: fetch `GET /api/repos`, render a card per repository with full name, status, and `lastReviewedAt`
+- [x] 15. Next.js Dashboard — repositories
+  - [x] 15.1. Implement `RepoList` Server Component: fetch `GET /api/repos`, render a card per repository with full name, status, and `lastReviewedAt`
     _Requirements: 2.5_
-  - [ ] 15.2. Implement `ConnectRepoModal` Client Component: list accessible repos via Backend, POST selected repo, show GitHub error on failure
+  - [x] 15.2. Implement `ConnectRepoModal` Client Component: list accessible repos via Backend, POST selected repo, show GitHub error on failure
     _Requirements: 2.1, 2.2, 2.3_
-  - [ ] 15.3. Add Disconnect button to each repo card: call `DELETE /api/repos/:repoId` and refresh list on success
+  - [x] 15.3. Add Disconnect button to each repo card: call `DELETE /api/repos/:repoId` and refresh list on success
     _Requirements: 2.4_
 
-- [ ] 16. Next.js Dashboard — review history
-  - [ ] 16.1. Implement `ReviewHistoryTable` Server Component: fetch `GET /api/logs/:repoId`, render paginated rows with PR number, title, timestamp, status badge, and finding count; show loading and error states
+- [x] 16. Next.js Dashboard — review history
+  - [x] 16.1. Implement `ReviewHistoryTable` Server Component: fetch `GET /api/logs/:repoId`, render paginated rows with PR number, title, timestamp, status badge, and finding count; show loading and error states
     _Requirements: 8.1, 8.3, 8.4_
-  - [ ] 16.2. Implement `FindingDrawer` Client Component: open on row click, display all finding fields with `SeverityBadge`
+  - [x] 16.2. Implement the PR review detail page: display all finding fields with `SeverityBadge`
     _Requirements: 8.2_
 
-- [ ] 17. Next.js Dashboard — analytics and status
-  - [ ] 17.1. Implement `SeverityChart` Client Component: fetch `GET /api/analytics/:repoId/severity`, render a Recharts `BarChart` with one bar per severity level including zero-count bars
+- [x] 17. Next.js Dashboard — analytics and status
+  - [x] 17.1. Implement `SeverityChart` Client Component: fetch `GET /api/analytics/:repoId/severity`, render a Recharts `BarChart` with one bar per severity level including zero-count bars
     _Requirements: 9.1, 9.3_
-  - [ ] 17.2. Implement `StatusLogTable` Client Component: fetch `GET /api/status/recent` on mount, render rows with repo, PR, status badge, timestamp, and error message; Refresh button re-fetches; show empty-state message when list is empty
+  - [x] 17.2. Implement `StatusLogTable` Client Component: poll `GET /api/logs`, render rows with repo, PR, status badge, timestamp, and error message; Refresh button re-fetches; show empty-state message when list is empty
     _Requirements: 10.1, 10.2, 10.3, 10.4_
 
 ## Notes
