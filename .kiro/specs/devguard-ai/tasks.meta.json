@@ -36,6 +36,128 @@
         "chatSessionId": "sess_a118e3e8-5eb2-412c-8093-09c683fa4b51",
         "timestamp": 1797350550053
       }
+    ],
+    "4. GitHub OAuth and auth routes": [
+      {
+        "executionId": "06244c88-e19f-4c9f-8612-f71467ddce42",
+        "chatSessionId": "sess_d8ea4ba3-4e21-4972-a327-e1a683466833",
+        "timestamp": 1797351200652
+      },
+      {
+        "executionId": "06244c88-e19f-4c9f-8612-f71467ddce42",
+        "chatSessionId": "sess_d8ea4ba3-4e21-4972-a327-e1a683466833",
+        "timestamp": 1797351684014
+      }
+    ],
+    "5. `GitHubService`": [
+      {
+        "executionId": "b705a66e-6424-4a80-a6fa-76d58f0f8f1e",
+        "chatSessionId": "sess_dd91af36-03de-489d-ae10-417fbb6a678d",
+        "timestamp": 1797351752429
+      },
+      {
+        "executionId": "b705a66e-6424-4a80-a6fa-76d58f0f8f1e",
+        "chatSessionId": "sess_dd91af36-03de-489d-ae10-417fbb6a678d",
+        "timestamp": 1797355767783
+      }
+    ],
+    "6. Repository routes": [
+      {
+        "executionId": "6ab42842-fe33-4e55-9eb1-56dc35d354e7",
+        "chatSessionId": "sess_39525f68-3506-4926-876d-2580fe5554fe",
+        "timestamp": 1797500319045
+      },
+      {
+        "executionId": "6ab42842-fe33-4e55-9eb1-56dc35d354e7",
+        "chatSessionId": "sess_39525f68-3506-4926-876d-2580fe5554fe",
+        "timestamp": 1797500425328
+      }
+    ],
+    "7. `GeminiService`": [
+      {
+        "executionId": "34f55af4-3f8d-4e36-ab7d-7cc978969c3f",
+        "chatSessionId": "sess_123a4671-dd1d-4811-843a-2904c29b1f16",
+        "timestamp": 1797501358610
+      },
+      {
+        "executionId": "34f55af4-3f8d-4e36-ab7d-7cc978969c3f",
+        "chatSessionId": "sess_123a4671-dd1d-4811-843a-2904c29b1f16",
+        "timestamp": 1797501587582
+      }
+    ],
+    "8.1. Implement `checkRateLimit(repoFullName)`: Redis `INCR devguard:rl:{repoFullName}`, set `EXPIRE 3600` on the first increment, return `false` when counter exceeds 10": [
+      {
+        "executionId": "29e81c39-085b-4a64-b54c-8598e4d1fe0b",
+        "chatSessionId": "sess_eadc6cd2-5e4c-4ee1-9cb1-c653cc63c36d",
+        "timestamp": 1797501636693
+      },
+      {
+        "executionId": "29e81c39-085b-4a64-b54c-8598e4d1fe0b",
+        "chatSessionId": "sess_eadc6cd2-5e4c-4ee1-9cb1-c653cc63c36d",
+        "timestamp": 1797501680430
+      }
+    ],
+    "8. Per-repository rate limit helper": [
+      {
+        "executionId": "29e81c39-085b-4a64-b54c-8598e4d1fe0b",
+        "chatSessionId": "sess_eadc6cd2-5e4c-4ee1-9cb1-c653cc63c36d",
+        "timestamp": 1797501680471
+      }
+    ],
+    "9. Review comment formatter": [
+      {
+        "executionId": "a6d81096-c73c-42d2-9bcb-82e3e0eab474",
+        "chatSessionId": "sess_626ccd94-230a-49d7-8bf7-67c88bcf2399",
+        "timestamp": 1797501926182
+      }
+    ],
+    "10. `ReviewerService`": [
+      {
+        "executionId": "9dc3790b-3698-46ff-817f-dc0d0a40a998",
+        "chatSessionId": "sess_292e2e52-d4a2-478f-a544-63af0583d222",
+        "timestamp": 1797502103138
+      },
+      {
+        "executionId": "9dc3790b-3698-46ff-817f-dc0d0a40a998",
+        "chatSessionId": "sess_292e2e52-d4a2-478f-a544-63af0583d222",
+        "timestamp": 1797502213632
+      }
+    ],
+    "11. Webhook route": [
+      {
+        "executionId": "4facfafa-8460-4cdd-8202-a31ab851fe1c",
+        "chatSessionId": "sess_f7030b8c-d262-441b-9672-8f373ca6b70b",
+        "timestamp": 1797502288425
+      },
+      {
+        "executionId": "4facfafa-8460-4cdd-8202-a31ab851fe1c",
+        "chatSessionId": "sess_f7030b8c-d262-441b-9672-8f373ca6b70b",
+        "timestamp": 1797502555308
+      }
+    ],
+    "12. Audit log, analytics, and status routes": [
+      {
+        "executionId": "3572681d-40ff-4a21-bc4e-b61b2d0c9445",
+        "chatSessionId": "sess_882e5a85-05fd-44ad-b46d-756bf7dae235",
+        "timestamp": 1797502603987
+      },
+      {
+        "executionId": "3572681d-40ff-4a21-bc4e-b61b2d0c9445",
+        "chatSessionId": "sess_882e5a85-05fd-44ad-b46d-756bf7dae235",
+        "timestamp": 1797502782181
+      }
+    ],
+    "13. Backend tests": [
+      {
+        "executionId": "8c833ebe-b6b7-4336-b24f-be94898e7c7d",
+        "chatSessionId": "sess_0badfc1e-7057-4283-930a-440480cb75bb",
+        "timestamp": 1797502844297
+      },
+      {
+        "executionId": "e4589b65-f35c-4010-9ee1-077fee945bca",
+        "chatSessionId": "sess_59aa693d-1396-4fa9-bcf2-e99f2baa827a",
+        "timestamp": 1797506604486
+      }
     ]
   }
 }

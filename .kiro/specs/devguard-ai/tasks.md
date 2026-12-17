@@ -38,7 +38,7 @@ Implement DevGuard AI in 17 top-level groups, working from infrastructure outwar
   - [ ] 3.3. Implement `requireAuth` middleware: check `req.session.userId`, return 401 JSON if absent
     _Requirements: 1.5_
 
-- [ ] 4. GitHub OAuth and auth routes
+- [x] 4. GitHub OAuth and auth routes
   - [ ] 4.1. Implement `GET /api/auth/github`: build the GitHub OAuth URL with `repo` and `read:user` scopes and redirect
     _Requirements: 1.1_
   - [ ] 4.2. Implement `GET /api/auth/github/callback`: exchange code for token, upsert User in MongoDB, set session, redirect to `/dashboard`; on error param redirect to `/` with error message
@@ -48,7 +48,7 @@ Implement DevGuard AI in 17 top-level groups, working from infrastructure outwar
   - [ ] 4.4. Implement `GET /api/auth/me` (protected): return `{ login, avatarUrl }` for the session user
     _Requirements: 1.5_
 
-- [ ] 5. `GitHubService`
+- [x] 5. `GitHubService`
   - [ ] 5.1. Implement `listUserRepos(token)`: `GET /user/repos?per_page=100`
     _Requirements: 2.1_
   - [ ] 5.2. Implement `createWebhook(owner, repo, token, secret)`: POST to `/repos/{owner}/{repo}/hooks` with `pull_request` event and the webhook secret
@@ -60,7 +60,7 @@ Implement DevGuard AI in 17 top-level groups, working from infrastructure outwar
   - [ ] 5.5. Implement `postComment(owner, repo, pullNumber, body, token)`: POST to `/repos/{owner}/{repo}/issues/{pull_number}/comments`
     _Requirements: 6.1_
 
-- [ ] 6. Repository routes
+- [x] 6. Repository routes
   - [ ] 6.1. Implement `GET /api/repos` (protected): query `Repository` by `owner`, return array with `lastReviewedAt`
     _Requirements: 2.5_
   - [ ] 6.2. Implement `POST /api/repos` (protected): call `GitHubService.createWebhook`, save `Repository`, return 201; on GitHub error return 422 with the error message
@@ -68,7 +68,7 @@ Implement DevGuard AI in 17 top-level groups, working from infrastructure outwar
   - [ ] 6.3. Implement `DELETE /api/repos/:repoId` (protected): call `GitHubService.deleteWebhook`, delete `Repository`, return 204
     _Requirements: 2.4_
 
-- [ ] 7. `GeminiService`
+- [x] 7. `GeminiService`
   - [ ] 7.1. Implement `analyzeDiff(diff)`: call `@google/generative-ai` with the system prompt, diff as user content, and the `responseSchema`; parse and return `Finding[]`
     _Requirements: 5.1, 5.2_
   - [ ] 7.2. Add the retry wrapper: on 5xx or JSON parse failure, wait 2 seconds and retry once; on second failure throw a typed `GeminiError`
@@ -76,27 +76,27 @@ Implement DevGuard AI in 17 top-level groups, working from infrastructure outwar
   - [ ] 7.3. Implement `validateFindings(raw)`: check each object against required fields and enum values, throw on any invalid item
     _Requirements: 5.2_
 
-- [ ] 8. Per-repository rate limit helper
-  - [ ] 8.1. Implement `checkRateLimit(repoFullName)`: Redis `INCR devguard:rl:{repoFullName}`, set `EXPIRE 3600` on the first increment, return `false` when counter exceeds 10
+- [x] 8. Per-repository rate limit helper
+  - [x] 8.1. Implement `checkRateLimit(repoFullName)`: Redis `INCR devguard:rl:{repoFullName}`, set `EXPIRE 3600` on the first increment, return `false` when counter exceeds 10
     _Requirements: 5.4_
 
-- [ ] 9. Review comment formatter
-  - [ ] 9.1. Implement `formatReviewComment(findings, meta)`: produce the Markdown body with summary line, one `<details>` block per finding, and the footer
+- [x] 9. Review comment formatter
+  - [x] 9.1. Implement `formatReviewComment(findings, meta)`: produce the Markdown body with summary line, one `<details>` block per finding, and the footer
     _Requirements: 6.2_
-  - [ ] 9.2. Handle the empty-findings case: return the "✅ No issues found" short comment
+  - [x] 9.2. Handle the empty-findings case: return the "✅ No issues found" short comment
     _Requirements: 6.4_
 
-- [ ] 10. `ReviewerService`
+- [x] 10. `ReviewerService`
   - [ ] 10.1. Implement `ReviewerService.run(payload)`: orchestrate fetch diff → check rate limit → Gemini analysis → format comment → post comment → save AuditLog; write an error AuditLog entry and return early at each failure point
     _Requirements: 4.1, 4.2, 4.3, 5.4, 6.1, 6.3, 7.1, 7.2_
 
-- [ ] 11. Webhook route
+- [x] 11. Webhook route
   - [ ] 11.1. Register `verifySignature` and `deduplicateDelivery` on `POST /api/webhooks/github` before `express.json()`
     _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
   - [ ] 11.2. Implement the event router: return 200 for non-`pull_request` or non-`opened`/`synchronize` events; otherwise call `ReviewerService.run()` and return 200
     _Requirements: 3.6, 4.1_
 
-- [ ] 12. Audit log, analytics, and status routes
+- [x] 12. Audit log, analytics, and status routes
   - [ ] 12.1. Implement `GET /api/logs/:repoId` (protected): query `AuditLog` sorted `createdAt: -1` with `page`/`limit` pagination (default 20, max 100)
     _Requirements: 7.3_
   - [ ] 12.2. Implement `GET /api/analytics/:repoId/severity` (protected): MongoDB aggregation pipeline that unwinds findings and groups by severity, zero-fills missing levels
