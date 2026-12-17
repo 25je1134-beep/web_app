@@ -60,28 +60,35 @@ describe('GeminiService.analyzeDiff', () => {
   });
 
   it('retries on first SyntaxError and resolves when second call succeeds', async () => {
-    // Replace setTimeout with immediate execution during this test
     jest.useFakeTimers();
     mockGenerateContent
       .mockResolvedValueOnce(makeResponse('NOT VALID JSON {{{'))
       .mockResolvedValueOnce(makeResponse(VALID_RESPONSE_TEXT));
 
     const promise = GeminiService.analyzeDiff('diff text');
-
-    // Allow the first call to settle (microtasks), then advance timer for the sleep
-    await Promise.resolve();
-    await Promise.resolve();
-    jest.runAllTimers();
-    // Allow the second call to settle
-    await Promise.resolve();
-    await Promise.resolve();
-    await Promise.resolve();
+    await jest.advanceTimersByTimeAsync(2000);
 
     const findings = await promise;
 
     jest.useRealTimers();
     expect(mockGenerateContent).toHaveBeenCalledTimes(2);
     expect(findings).toHaveLength(1);
+  }, 10000);
+
+  it('retries when the response fails finding schema validation', async () => {
+    jest.useFakeTimers();
+    mockGenerateContent
+      .mockResolvedValueOnce(
+        makeResponse(JSON.stringify([{ ...VALID_FINDING, severity: 'urgent' }]))
+      )
+      .mockResolvedValueOnce(makeResponse(VALID_RESPONSE_TEXT));
+
+    const promise = GeminiService.analyzeDiff('diff text');
+    await jest.advanceTimersByTimeAsync(2000);
+
+    await expect(promise).resolves.toHaveLength(1);
+    expect(mockGenerateContent).toHaveBeenCalledTimes(2);
+    jest.useRealTimers();
   }, 10000);
 
   it('throws GeminiError when both calls return malformed JSON', async () => {
@@ -91,15 +98,9 @@ describe('GeminiService.analyzeDiff', () => {
       .mockResolvedValueOnce(makeResponse('ALSO INVALID JSON'));
 
     const promise = GeminiService.analyzeDiff('diff text');
-
-    await Promise.resolve();
-    await Promise.resolve();
-    jest.runAllTimers();
-    await Promise.resolve();
-    await Promise.resolve();
-    await Promise.resolve();
-
-    await expect(promise).rejects.toBeInstanceOf(GeminiError);
+    const assertion = expect(promise).rejects.toBeInstanceOf(GeminiError);
+    await jest.advanceTimersByTimeAsync(2000);
+    await assertion;
     jest.useRealTimers();
     expect(mockGenerateContent).toHaveBeenCalledTimes(2);
   }, 10000);
@@ -112,13 +113,7 @@ describe('GeminiService.analyzeDiff', () => {
       .mockResolvedValueOnce(makeResponse(VALID_RESPONSE_TEXT));
 
     const promise = GeminiService.analyzeDiff('diff text');
-
-    await Promise.resolve();
-    await Promise.resolve();
-    jest.runAllTimers();
-    await Promise.resolve();
-    await Promise.resolve();
-    await Promise.resolve();
+    await jest.advanceTimersByTimeAsync(2000);
 
     const findings = await promise;
 
@@ -135,15 +130,9 @@ describe('GeminiService.analyzeDiff', () => {
       .mockRejectedValueOnce(serverError);
 
     const promise = GeminiService.analyzeDiff('diff text');
-
-    await Promise.resolve();
-    await Promise.resolve();
-    jest.runAllTimers();
-    await Promise.resolve();
-    await Promise.resolve();
-    await Promise.resolve();
-
-    await expect(promise).rejects.toBeInstanceOf(GeminiError);
+    const assertion = expect(promise).rejects.toBeInstanceOf(GeminiError);
+    await jest.advanceTimersByTimeAsync(2000);
+    await assertion;
     jest.useRealTimers();
     expect(mockGenerateContent).toHaveBeenCalledTimes(2);
   }, 10000);

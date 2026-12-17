@@ -13,6 +13,7 @@
 
 import { AuditLog } from '../models/AuditLog';
 import type { IFinding } from '../models/AuditLog';
+import { Repository } from '../models/Repository';
 import { GitHubService, GitHubApiError } from './GitHubService';
 import { GeminiService, GeminiError } from './GeminiService';
 import type { Finding } from './GeminiService';
@@ -67,9 +68,19 @@ async function saveAuditLog(data: {
   diffCharCount: number;
 }): Promise<void> {
   try {
-    await AuditLog.create(data);
+    const reviewedAt = new Date();
+    await AuditLog.findOneAndUpdate(
+      { deliveryId: data.deliveryId },
+      { $setOnInsert: { ...data, createdAt: reviewedAt } },
+      { upsert: true, returnDocument: 'after', runValidators: true }
+    );
+    await Repository.updateOne(
+      { fullName: data.repoFullName },
+      { $set: { lastReviewedAt: reviewedAt } }
+    );
   } catch (err) {
-    console.error('[ReviewerService] Failed to write AuditLog:', err);
+    console.error('[ReviewerService] Failed to persist review results:', err);
+    throw err;
   }
 }
 

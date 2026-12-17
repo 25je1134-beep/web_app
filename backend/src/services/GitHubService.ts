@@ -134,7 +134,7 @@ async function listUserRepos(token: string): Promise<GitHubRepo[]> {
 /**
  * Register a webhook on a GitHub repository.
  *
- * The webhook URL is read from `process.env.WEBHOOK_URL`.
+ * The webhook URL is read from `process.env.WEBHOOK_PUBLIC_URL`.
  *
  * Requirement: 2.2
  */
@@ -144,9 +144,9 @@ async function createWebhook(
   token: string,
   secret: string
 ): Promise<GitHubWebhook> {
-  const webhookUrl = process.env.WEBHOOK_URL;
+  const webhookUrl = process.env.WEBHOOK_PUBLIC_URL;
   if (!webhookUrl) {
-    throw new Error('WEBHOOK_URL environment variable is not set');
+    throw new Error('WEBHOOK_PUBLIC_URL environment variable is not set');
   }
 
   const url = `https://api.github.com/repos/${owner}/${repo}/hooks`;

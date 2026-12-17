@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "../../../lib/client-api";
 import type { AuditLog } from "../../../lib/types";
 import { StatusBadge } from "../../../../components/StatusBadge";
+import { LoadingSpinner } from "../../../../components/LoadingSpinner";
 
 export function ReviewHistoryTable({ repoId }: { repoId: string }) {
   const [entries, setEntries] = useState<AuditLog[]>([]);
@@ -39,8 +40,8 @@ export function ReviewHistoryTable({ repoId }: { repoId: string }) {
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-600">
-        Loading review history…
+      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+        <LoadingSpinner label="Loading review history…" />
       </div>
     );
   }

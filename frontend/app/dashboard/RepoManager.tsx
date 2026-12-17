@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { apiFetch } from "../lib/client-api";
 import type { Repository } from "../lib/types";
+import { LoadingSpinner } from "../../components/LoadingSpinner";
 
 type GitHubRepo = {
   id: number;
@@ -15,14 +16,18 @@ type GitHubRepo = {
 
 export function RepoManager({
   initialRepositories,
+  initialError,
 }: {
   initialRepositories: Repository[];
+  initialError: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [available, setAvailable] = useState<GitHubRepo[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [connectingId, setConnectingId] = useState<number | null>(null);
+  const [disconnectingId, setDisconnectingId] = useState<string | null>(null);
 
   async function openConnectModal() {
     setOpen(true);
@@ -43,6 +48,7 @@ export function RepoManager({
 
   async function connectRepo(repo: GitHubRepo) {
     setError("");
+    setConnectingId(repo.id);
     const [owner, repoName] = repo.full_name.split("/");
 
     try {
@@ -62,6 +68,8 @@ export function RepoManager({
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to connect repository");
+    } finally {
+      setConnectingId(null);
     }
   }
 
@@ -69,15 +77,21 @@ export function RepoManager({
     if (!window.confirm(`Disconnect ${repo.fullName}?`)) return;
 
     setError("");
-    const response = await apiFetch(`/api/repos/${repo._id}`, {
-      method: "DELETE",
-    });
-    if (!response.ok) {
-      const data = await response.json();
-      setError(data.error || "Unable to disconnect repository");
-      return;
+    setDisconnectingId(repo._id);
+    try {
+      const response = await apiFetch(`/api/repos/${repo._id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "Unable to disconnect repository");
+      }
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to disconnect repository");
+    } finally {
+      setDisconnectingId(null);
     }
-    router.refresh();
   }
 
   return (
@@ -92,13 +106,24 @@ export function RepoManager({
         </button>
       </div>
 
-      {error && (
+      {!open && (initialError || error) && (
         <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+          {error || initialError}
         </p>
       )}
 
-      {initialRepositories.length === 0 ? (
+      {initialError ? (
+        <div className="rounded-xl border border-red-200 bg-white p-8 text-center text-slate-700">
+          <p>Repositories are unavailable until the backend responds.</p>
+          <button
+            type="button"
+            onClick={() => router.refresh()}
+            className="mt-3 font-semibold text-indigo-700 hover:underline"
+          >
+            Retry
+          </button>
+        </div>
+      ) : initialRepositories.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-600">
           No repositories connected yet.
         </div>
@@ -128,10 +153,11 @@ export function RepoManager({
                 </a>
                 <button
                   type="button"
+                  disabled={disconnectingId === repo._id}
                   onClick={() => disconnectRepo(repo)}
                   className="rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
                 >
-                  Disconnect
+                  {disconnectingId === repo._id ? "Disconnecting…" : "Disconnect"}
                 </button>
               </div>
             </article>
@@ -149,14 +175,27 @@ export function RepoManager({
               </button>
             </div>
             <div className="max-h-96 overflow-y-auto p-5">
-              {loading && <p className="text-sm text-slate-600">Loading repositories…</p>}
+              {error && (
+                <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                  {error}
+                </p>
+              )}
+              {loading && <LoadingSpinner label="Loading repositories…" />}
               {!loading && available.length === 0 && (
                 <p className="text-sm text-slate-600">No accessible repositories found.</p>
               )}
-              {available.map((repo) => (
+              {available
+                .filter(
+                  (repo) =>
+                    !initialRepositories.some(
+                      (connected) => connected.githubRepoId === repo.id
+                    )
+                )
+                .map((repo) => (
                 <button
                   key={repo.id}
                   type="button"
+                  disabled={connectingId !== null}
                   onClick={() => connectRepo(repo)}
                   className="mb-2 flex w-full items-start justify-between rounded-lg border border-slate-200 p-3 text-left hover:bg-slate-50"
                 >
@@ -169,10 +208,14 @@ export function RepoManager({
                     )}
                   </span>
                   <span className="ml-3 text-xs text-slate-500">
-                    {repo.private ? "Private" : "Public"}
+                    {connectingId === repo.id
+                      ? "Connecting…"
+                      : repo.private
+                        ? "Private"
+                        : "Public"}
                   </span>
                 </button>
-              ))}
+                ))}
             </div>
           </section>
         </div>

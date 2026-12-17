@@ -42,12 +42,10 @@ app.use(
   })
 );
 
-// 4. Webhook route — must be mounted before the global express.json() so that
-//    verifySignature can read the raw request stream unmodified.
+// 4. The webhook router captures its raw body before any JSON parsing.
 app.use('/api/webhooks', webhooksRouter);
 
-// 5. JSON body parser (applies to all routes except /api/webhooks, which
-//    runs its own body parsing internally)
+// 5. JSON body parser for non-webhook routes.
 app.use(express.json());
 
 // 6. Connect to MongoDB

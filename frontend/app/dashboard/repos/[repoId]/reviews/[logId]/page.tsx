@@ -10,19 +10,30 @@ export default async function ReviewDetailPage({
   params: { repoId: string; logId: string };
 }) {
   const cookieHeader = cookies().toString();
-  const response = await fetch(
-    `${getApiUrl()}/api/logs/${params.repoId}/${params.logId}`,
-    {
-      headers: cookieHeader ? { cookie: cookieHeader } : undefined,
-      cache: "no-store",
-    }
-  );
+  let response: Response;
+  try {
+    response = await fetch(
+      `${getApiUrl()}/api/logs/${params.repoId}/${params.logId}`,
+      {
+        headers: cookieHeader ? { cookie: cookieHeader } : undefined,
+        cache: "no-store",
+      }
+    );
+  } catch {
+    return (
+      <section className="mx-auto max-w-5xl px-6 py-10">
+        <p className="rounded-lg border border-red-200 bg-white p-4 text-red-700">
+          The API is unavailable. Check the backend connection and try again.
+        </p>
+      </section>
+    );
+  }
 
   if (!response.ok) {
     return (
       <section className="mx-auto max-w-5xl px-6 py-10">
-        <p className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
-          Unable to load this review.
+        <p className="rounded-lg border border-red-200 bg-white p-4 text-red-700">
+          Unable to load this review (HTTP {response.status}).
         </p>
       </section>
     );

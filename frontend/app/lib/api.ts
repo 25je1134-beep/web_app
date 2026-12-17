@@ -6,22 +6,26 @@ export function getApiUrl(): string {
 
 export async function getAuthUser() {
   const cookieHeader = cookies().toString();
-
+  let response: Response;
   try {
-    const response = await fetch(`${getApiUrl()}/api/auth/me`, {
+    response = await fetch(`${getApiUrl()}/api/auth/me`, {
       headers: cookieHeader ? { cookie: cookieHeader } : undefined,
       cache: "no-store",
     });
-
-    if (!response.ok) {
-      return null;
-    }
-
-    return (await response.json()) as {
-      login: string;
-      avatarUrl: string;
-    };
   } catch {
     return null;
   }
+
+  if (response.status === 401) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error(`Authentication check failed with HTTP ${response.status}`);
+  }
+
+  return (await response.json()) as {
+    login: string;
+    avatarUrl: string;
+  };
 }

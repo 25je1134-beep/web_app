@@ -10,14 +10,51 @@ export default async function RepositoryReviewPage({
   params: { repoId: string };
 }) {
   const cookieHeader = cookies().toString();
-  const response = await fetch(`${getApiUrl()}/api/repos`, {
-    headers: cookieHeader ? { cookie: cookieHeader } : undefined,
-    cache: "no-store",
-  });
-  const repositories = response.ok
-    ? ((await response.json()) as Repository[])
-    : [];
+  let repositories: Repository[];
+  try {
+    const response = await fetch(`${getApiUrl()}/api/repos`, {
+      headers: cookieHeader ? { cookie: cookieHeader } : undefined,
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      return (
+        <section className="mx-auto max-w-6xl px-6 py-10">
+          <p className="rounded-xl border border-red-200 bg-white p-6 text-red-700">
+            Unable to load this repository. Please return to the repository list
+            and try again.
+          </p>
+        </section>
+      );
+    }
+    repositories = (await response.json()) as Repository[];
+  } catch {
+    return (
+      <section className="mx-auto max-w-6xl px-6 py-10">
+        <p className="rounded-xl border border-red-200 bg-white p-6 text-red-700">
+          The API is unavailable. Check the backend connection and try again.
+        </p>
+      </section>
+    );
+  }
   const repository = repositories.find((item) => item._id === params.repoId);
+
+  if (!repository) {
+    return (
+      <section className="mx-auto max-w-6xl px-6 py-10">
+        <a href="/dashboard" className="text-sm text-slate-600 hover:text-slate-950">
+          ← Repositories
+        </a>
+        <div className="mt-5 rounded-xl border border-slate-200 bg-white p-8 text-center">
+          <h1 className="text-lg font-semibold text-slate-950">
+            Repository not found
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">
+            It may have been disconnected or you may not have access.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="mx-auto max-w-6xl px-6 py-10">
@@ -29,13 +66,13 @@ export default async function RepositoryReviewPage({
       </h1>
 
       <div className="mt-6">
-        <SeverityChart repoId={params.repoId} />
+        <SeverityChart key={params.repoId} repoId={params.repoId} />
       </div>
 
       <h2 className="mb-4 mt-8 text-lg font-semibold text-slate-950">
         PR review history
       </h2>
-      <ReviewHistoryTable repoId={params.repoId} />
+      <ReviewHistoryTable key={params.repoId} repoId={params.repoId} />
     </section>
   );
 }

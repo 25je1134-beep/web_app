@@ -5,8 +5,8 @@ import crypto from 'crypto';
  * Captures the raw request body as a Buffer on `req.rawBody`, then verifies
  * the GitHub HMAC SHA-256 webhook signature.
  *
- * Must be registered *before* `express.json()` on the webhook route so the
- * raw bytes are still accessible.
+ * The webhook route captures the raw body with `express.raw()` before this
+ * middleware runs, so parsed JSON can never replace the signed bytes.
  *
  * Requirements: 3.1, 3.2
  */
@@ -29,21 +29,12 @@ export function verifySignature(
   res: Response,
   next: NextFunction
 ): void {
-  const chunks: Buffer[] = [];
-
-  req.on('data', (chunk: Buffer) => {
-    chunks.push(chunk);
-  });
-
-  req.on('end', () => {
-    const rawBody = Buffer.concat(chunks);
+  const verify = (rawBody: Buffer): void => {
     req.rawBody = rawBody;
 
     const signatureHeader = req.headers['x-hub-signature-256'] as
       | string
       | undefined;
-
-    // Requirement 3.2: missing header → 401
     if (!signatureHeader) {
       res.status(401).json({ error: 'Missing signature' });
       return;
@@ -57,17 +48,11 @@ export function verifySignature(
     const expected = Buffer.from(`sha256=${expectedHex}`);
     const received = Buffer.from(signatureHeader);
 
-    // Constant-time comparison — buffers must be the same length first;
-    // if lengths differ we know it fails but we still run a dummy compare
-    // to avoid leaking length information via timing.
     let valid = false;
     if (expected.length === received.length) {
       valid = crypto.timingSafeEqual(expected, received);
     } else {
-      // Perform a no-op timingSafeEqual with equal-length buffers so the
-      // response time is not influenced by the length mismatch.
       crypto.timingSafeEqual(expected, expected);
-      valid = false;
     }
 
     if (!valid) {
@@ -76,8 +61,18 @@ export function verifySignature(
     }
 
     next();
-  });
+  };
 
+  // express.raw() captures the unmodified bytes before JSON parsing.
+  if (Buffer.isBuffer(req.body)) {
+    verify(req.body);
+    return;
+  }
+
+  // Keep the middleware usable in focused tests and non-router integrations.
+  const chunks: Buffer[] = [];
+  req.on('data', (chunk: Buffer) => chunks.push(chunk));
+  req.on('end', () => verify(Buffer.concat(chunks)));
   req.on('error', (err) => {
     console.error('[verifySignature] Request stream error:', err);
     res.status(400).json({ error: 'Bad request' });

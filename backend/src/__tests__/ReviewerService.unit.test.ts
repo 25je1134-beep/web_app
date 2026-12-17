@@ -19,9 +19,16 @@ jest.mock('../services/GitHubService', () => {
   };
 });
 jest.mock('../services/GeminiService');
-jest.mock('../helpers/rateLimit');
+jest.mock('../helpers/rateLimit', () => ({
+  checkRateLimit: jest.fn(),
+}));
 jest.mock('../helpers/formatReviewComment');
 jest.mock('../models/AuditLog');
+jest.mock('../models/Repository', () => ({
+  Repository: {
+    updateOne: jest.fn().mockResolvedValue({ matchedCount: 1 }),
+  },
+}));
 
 import { ReviewerService } from '../services/ReviewerService';
 import { GitHubService, GitHubApiError } from '../services/GitHubService';
@@ -29,6 +36,7 @@ import { GeminiService } from '../services/GeminiService';
 import { checkRateLimit } from '../helpers/rateLimit';
 import { formatReviewComment } from '../helpers/formatReviewComment';
 import { AuditLog } from '../models/AuditLog';
+import { Repository } from '../models/Repository';
 import type { Finding } from '../services/GeminiService';
 
 const mockFetchDiff = GitHubService.fetchDiff as jest.MockedFunction<typeof GitHubService.fetchDiff>;
@@ -36,7 +44,9 @@ const mockPostComment = GitHubService.postComment as jest.MockedFunction<typeof 
 const mockAnalyzeDiff = GeminiService.analyzeDiff as jest.MockedFunction<typeof GeminiService.analyzeDiff>;
 const mockCheckRateLimit = checkRateLimit as jest.MockedFunction<typeof checkRateLimit>;
 const mockFormatReviewComment = formatReviewComment as jest.MockedFunction<typeof formatReviewComment>;
-const mockAuditLogCreate = AuditLog.create as jest.MockedFunction<typeof AuditLog.create>;
+const mockAuditLogSave = AuditLog.findOneAndUpdate as jest.MockedFunction<
+  typeof AuditLog.findOneAndUpdate
+>;
 
 const BASE_PAYLOAD = {
   owner: 'acme',
@@ -64,8 +74,19 @@ const MOCK_FINDINGS: Finding[] = [
 beforeEach(() => {
   jest.clearAllMocks();
   mockFormatReviewComment.mockReturnValue('## Review body');
-  mockAuditLogCreate.mockResolvedValue(undefined as never);
+  mockAuditLogSave.mockResolvedValue(undefined as never);
+  (Repository.updateOne as jest.Mock).mockResolvedValue({ matchedCount: 1 });
 });
+
+function getSavedAuditLogData(): Record<string, unknown> {
+  const update = mockAuditLogSave.mock.calls[0]?.[1] as
+    | { $setOnInsert?: Record<string, unknown> }
+    | undefined;
+  if (!update?.$setOnInsert) {
+    throw new Error('Audit log was not persisted');
+  }
+  return update.$setOnInsert;
+}
 
 describe('ReviewerService.run', () => {
   it('success path: creates AuditLog with status "success", correct findings, and null errorMessage', async () => {
@@ -82,8 +103,12 @@ describe('ReviewerService.run', () => {
 
     await ReviewerService.run(BASE_PAYLOAD);
 
-    expect(mockAuditLogCreate).toHaveBeenCalledTimes(1);
-    const call = mockAuditLogCreate.mock.calls[0][0] as Record<string, unknown>;
+    expect(mockAuditLogSave).toHaveBeenCalledTimes(1);
+    expect(Repository.updateOne).toHaveBeenCalledWith(
+      { fullName: 'acme/api' },
+      { $set: { lastReviewedAt: expect.any(Date) } }
+    );
+    const call = getSavedAuditLogData();
     expect(call).toMatchObject({
       status: 'success',
       errorMessage: null,
@@ -101,8 +126,8 @@ describe('ReviewerService.run', () => {
 
     await ReviewerService.run(BASE_PAYLOAD);
 
-    expect(mockAuditLogCreate).toHaveBeenCalledTimes(1);
-    const call = mockAuditLogCreate.mock.calls[0][0] as Record<string, unknown>;
+    expect(mockAuditLogSave).toHaveBeenCalledTimes(1);
+    const call = getSavedAuditLogData();
     expect(call.status).toBe('partial');
     expect(typeof call.errorMessage).toBe('string');
     expect(call.errorMessage as string).toBeTruthy();
@@ -113,8 +138,8 @@ describe('ReviewerService.run', () => {
 
     await ReviewerService.run(BASE_PAYLOAD);
 
-    expect(mockAuditLogCreate).toHaveBeenCalledTimes(1);
-    const call = mockAuditLogCreate.mock.calls[0][0] as Record<string, unknown>;
+    expect(mockAuditLogSave).toHaveBeenCalledTimes(1);
+    const call = getSavedAuditLogData();
     expect(call.status).toBe('error');
     expect(call.errorMessage as string).toContain('404');
     expect(call.findings as unknown[]).toEqual([]);
@@ -128,8 +153,8 @@ describe('ReviewerService.run', () => {
 
     await ReviewerService.run(BASE_PAYLOAD);
 
-    expect(mockAuditLogCreate).toHaveBeenCalledTimes(1);
-    const call = mockAuditLogCreate.mock.calls[0][0] as Record<string, unknown>;
+    expect(mockAuditLogSave).toHaveBeenCalledTimes(1);
+    const call = getSavedAuditLogData();
     expect(call.status).toBe('error');
     expect(call.errorMessage).toBe('rate limit exceeded');
     // Gemini should not have been called

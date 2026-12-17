@@ -4,29 +4,59 @@
  * Mounts the GitHub webhook endpoint at POST /.
  *
  * Middleware order is critical:
- *   1. verifySignature  — streams and buffers the raw body, verifies HMAC SHA-256
- *   2. express.json()   — parses the already-buffered body
- *   3. deduplicateDelivery — checks Redis for the X-GitHub-Delivery header
+ *   1. express.raw()    — captures the exact request bytes
+ *   2. verifySignature  — verifies HMAC SHA-256 over those bytes
+ *   3. parseJsonBody    — parses the verified JSON payload
+ *   4. deduplicateDelivery — checks Redis for the X-GitHub-Delivery header
  *
- * verifySignature MUST precede express.json() so the raw bytes are still on
- * the stream when it reads them.
+ * The raw parser must run before any JSON parser can consume or transform the
+ * request body.
  *
  * Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 4.1
  */
 
-import { Router, Request, Response, json as expressJson } from 'express';
+import {
+  Router,
+  Request,
+  Response,
+  NextFunction,
+  raw as expressRaw,
+} from 'express';
 import { verifySignature } from '../middleware/verifySignature';
 import { deduplicateDelivery } from '../middleware/deduplicateDelivery';
+import { redisClient } from '../config/redis';
 import { Repository } from '../models/Repository';
 import { User } from '../models/User';
 import { ReviewerService } from '../services/ReviewerService';
 
 const router = Router();
 
+function parseJsonBody(
+  req: Request,
+  res: Response,
+  next: (error?: unknown) => void
+): void {
+  const rawBody = req.rawBody;
+  if (!rawBody) {
+    res.status(400).json({ error: 'Missing request body' });
+    return;
+  }
+
+  try {
+    req.body = JSON.parse(rawBody.toString('utf-8')) as unknown;
+  } catch {
+    res.status(400).json({ error: 'Invalid JSON body' });
+    return;
+  }
+
+  next();
+}
+
 router.post(
   '/',
+  expressRaw({ type: 'application/json', limit: '1mb' }),
   verifySignature,
-  expressJson(),
+  parseJsonBody,
   deduplicateDelivery,
   async (req: Request, res: Response): Promise<void> => {
     // -----------------------------------------------------------------------
@@ -85,6 +115,32 @@ router.post(
     });
 
     res.status(200).json({ status: 'ok' });
+  }
+);
+
+router.use(
+  async (
+    err: unknown,
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    if (res.headersSent) {
+      next(err);
+      return;
+    }
+
+    const deliveryId = req.headers['x-github-delivery'];
+    if (typeof deliveryId === 'string') {
+      try {
+        await redisClient.del(`devguard:delivery:${deliveryId}`);
+      } catch (redisError) {
+        console.error('[webhooks] Failed to release delivery lock:', redisError);
+      }
+    }
+
+    console.error('[webhooks] Processing failed:', err);
+    res.status(500).json({ error: 'Webhook processing failed' });
   }
 );
 

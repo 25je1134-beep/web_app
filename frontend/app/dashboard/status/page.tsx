@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "../../lib/client-api";
-import type { AuditLog } from "../../lib/types";
+import type { StatusLogEntry } from "../../lib/types";
 import { StatusBadge } from "../../../components/StatusBadge";
+import { LoadingSpinner } from "../../../components/LoadingSpinner";
 
 export default function StatusLogsPage() {
-  const [entries, setEntries] = useState<AuditLog[]>([]);
+  const [entries, setEntries] = useState<StatusLogEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  async function loadStatus() {
+  const loadStatus = useCallback(async () => {
+    setLoading(true);
     setError("");
     try {
       const response = await apiFetch("/api/logs");
@@ -22,13 +24,13 @@ export default function StatusLogsPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     void loadStatus();
     const interval = window.setInterval(() => void loadStatus(), 15_000);
     return () => window.clearInterval(interval);
-  }, []);
+  }, [loadStatus]);
 
   return (
     <section className="mx-auto max-w-6xl px-6 py-10">
@@ -49,14 +51,17 @@ export default function StatusLogsPage() {
       </div>
 
       {error && (
-        <p className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
-        </p>
+        <div className="mt-5 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <span>{error}</span>
+          <button type="button" onClick={() => void loadStatus()} className="font-semibold underline">
+            Retry
+          </button>
+        </div>
       )}
 
       {loading ? (
-        <div className="mt-6 rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-600">
-          Loading status logs…
+        <div className="mt-6 flex justify-center rounded-xl border border-slate-200 bg-white p-8">
+          <LoadingSpinner label="Loading status logs…" />
         </div>
       ) : entries.length === 0 ? (
         <div className="mt-6 rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-600">

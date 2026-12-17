@@ -37,15 +37,13 @@ import express from 'express';
 import session from 'express-session';
 import { json as expressJson } from 'express';
 
-import { verifySignature } from '../middleware/verifySignature';
-import { deduplicateDelivery } from '../middleware/deduplicateDelivery';
 import { User } from '../models/User';
 import { Repository } from '../models/Repository';
 import { AuditLog } from '../models/AuditLog';
 import { GitHubService } from '../services/GitHubService';
 import { GeminiService } from '../services/GeminiService';
-import { requireAuth } from '../middleware/requireAuth';
 import logsRouter from '../routes/logs';
+import webhooksRouter from '../routes/webhooks';
 
 import '../types/session';
 
@@ -77,73 +75,7 @@ function buildApp() {
     })
   );
 
-  // Webhook route
-  const webhookRouter = express.Router();
-  webhookRouter.post(
-    '/',
-    verifySignature,
-    // After verifySignature reads the stream, re-push the buffered body
-    // so that express.json() can parse it
-    (req, _res, next) => {
-      if (req.rawBody) {
-        try {
-          req.body = JSON.parse(req.rawBody.toString('utf-8')) as unknown;
-        } catch {
-          req.body = {};
-        }
-      }
-      next();
-    },
-    deduplicateDelivery,
-    async (req, res) => {
-      const event = req.headers['x-github-event'] as string | undefined;
-      if (event !== 'pull_request') {
-        res.status(200).json({ status: 'ignored' });
-        return;
-      }
-      const action: string | undefined = req.body?.action;
-      if (action !== 'opened' && action !== 'synchronize') {
-        res.status(200).json({ status: 'ignored' });
-        return;
-      }
-
-      const repoFullName: string = req.body.repository?.full_name;
-      const owner: string = req.body.repository?.owner?.login;
-      const repo: string = req.body.repository?.name;
-      const pullNumber: number = req.body.pull_request?.number;
-      const prTitle: string = req.body.pull_request?.title;
-      const headSha: string = req.body.pull_request?.head?.sha;
-      const deliveryId = req.headers['x-github-delivery'] as string;
-
-      const repoDoc = await Repository.findOne({ fullName: repoFullName });
-      if (!repoDoc) {
-        res.status(200).json({ status: 'not_connected' });
-        return;
-      }
-
-      const userDoc = await User.findById(repoDoc.owner);
-      if (!userDoc) {
-        res.status(200).json({ status: 'not_connected' });
-        return;
-      }
-
-      const { ReviewerService } = await import('../services/ReviewerService');
-      await ReviewerService.run({
-        owner,
-        repo,
-        pullNumber,
-        prTitle,
-        headSha,
-        deliveryId,
-        repoFullName,
-        token: userDoc.accessToken,
-      });
-
-      res.status(200).json({ status: 'ok' });
-    }
-  );
-
-  app.use('/api/webhooks', webhookRouter);
+  app.use('/api/webhooks', webhooksRouter);
   app.use(expressJson());
   app.use('/api/logs', logsRouter);
 

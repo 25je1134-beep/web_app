@@ -42,6 +42,13 @@ export class GeminiError extends Error {
   }
 }
 
+class FindingSchemaError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'FindingSchemaError';
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -183,10 +190,14 @@ export function validateFindings(raw: unknown): Finding[] {
  * or a JSON parse failure.
  */
 function isRetriable(err: unknown): boolean {
-  if (err instanceof SyntaxError) return true; // JSON.parse failure
+  if (err instanceof SyntaxError || err instanceof FindingSchemaError) return true;
   if (err instanceof Error) {
     // The SDK includes the HTTP status code in the message, e.g. "[500 Internal Server Error]"
-    return /\b5\d{2}\b/.test(err.message);
+    return (
+      /\b5\d{2}\b/.test(err.message) ||
+      err instanceof TypeError ||
+      /\b(network|fetch failed|socket|timed? ?out)\b/i.test(err.message)
+    );
   }
   return false;
 }
@@ -223,15 +234,26 @@ async function callGemini(diff: string): Promise<unknown> {
   return JSON.parse(text) as unknown;
 }
 
+async function callGeminiAndValidate(diff: string): Promise<Finding[]> {
+  const raw = await callGemini(diff);
+  try {
+    return validateFindings(raw);
+  } catch (err) {
+    throw new FindingSchemaError(
+      err instanceof Error ? err.message : String(err)
+    );
+  }
+}
+
 /**
  * Sends `diff` to Gemini, retrying once on 5xx or parse failure.
  * On second failure, throws `GeminiError`.
  *
  * Requirements: 5.1, 5.3, 5.5
  */
-async function callGeminiWithRetry(diff: string): Promise<unknown> {
+async function callGeminiWithRetry(diff: string): Promise<Finding[]> {
   try {
-    return await callGemini(diff);
+    return await callGeminiAndValidate(diff);
   } catch (firstError) {
     if (!isRetriable(firstError)) {
       throw firstError; // Non-retriable: propagate immediately
@@ -240,7 +262,7 @@ async function callGeminiWithRetry(diff: string): Promise<unknown> {
     await sleep(2000);
 
     try {
-      return await callGemini(diff);
+      return await callGeminiAndValidate(diff);
     } catch (secondError) {
       throw new GeminiError(
         `Gemini analysis failed after one retry: ${
@@ -262,8 +284,7 @@ async function callGeminiWithRetry(diff: string): Promise<unknown> {
  * Requirements: 5.1, 5.2, 5.3, 5.5
  */
 async function analyzeDiff(diff: string): Promise<Finding[]> {
-  const raw = await callGeminiWithRetry(diff);
-  return validateFindings(raw);
+  return callGeminiWithRetry(diff);
 }
 
 export const GeminiService = {

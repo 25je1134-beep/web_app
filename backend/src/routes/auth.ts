@@ -120,7 +120,7 @@ router.get('/github/callback', async (req: Request, res: Response): Promise<void
         avatarUrl: githubUser.avatar_url,
         accessToken,
       },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     );
 
     // 4. Set session and save before redirecting

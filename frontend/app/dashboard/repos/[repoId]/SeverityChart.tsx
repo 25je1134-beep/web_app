@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import { apiFetch } from "../../../lib/client-api";
 import type { Severity } from "../../../lib/types";
+import { LoadingSpinner } from "../../../../components/LoadingSpinner";
 
 type SeverityData = Record<Severity, number>;
 
@@ -57,8 +58,8 @@ export function SeverityChart({ repoId }: { repoId: string }) {
 
   if (!data) {
     return (
-      <div className="h-64 rounded-xl border border-slate-200 p-5 text-sm text-slate-600">
-        Loading severity breakdown…
+      <div className="flex h-64 items-center justify-center rounded-xl border border-slate-200 bg-white p-5">
+        <LoadingSpinner label="Loading severity breakdown…" />
       </div>
     );
   }

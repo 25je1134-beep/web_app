@@ -37,3 +37,14 @@ export type AuditLog = {
   diffCharCount: number;
   createdAt: string;
 };
+
+export type StatusLogEntry = Pick<
+  AuditLog,
+  | "_id"
+  | "repoFullName"
+  | "prNumber"
+  | "prTitle"
+  | "status"
+  | "errorMessage"
+  | "createdAt"
+>;
