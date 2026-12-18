@@ -8,11 +8,12 @@ process.env.GEMINI_API_KEY = 'test-key';
 
 // We'll capture the generateContent mock so individual tests can configure it
 const mockGenerateContent = jest.fn();
+const mockGetGenerativeModel = jest.fn();
 
 jest.mock('@google/generative-ai', () => {
   return {
     GoogleGenerativeAI: jest.fn().mockImplementation(() => ({
-      getGenerativeModel: jest.fn().mockReturnValue({
+      getGenerativeModel: mockGetGenerativeModel.mockReturnValue({
         generateContent: mockGenerateContent,
       }),
     })),
@@ -57,6 +58,11 @@ describe('GeminiService.analyzeDiff', () => {
     expect(findings[0].title).toBe('SQL Injection');
     expect(findings[0].severity).toBe('critical');
     expect(findings[0].category).toBe('security');
+    expect(mockGetGenerativeModel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model: process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite',
+      })
+    );
   });
 
   it('retries on first SyntaxError and resolves when second call succeeds', async () => {

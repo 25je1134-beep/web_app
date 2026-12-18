@@ -53,7 +53,8 @@ class FindingSchemaError extends Error {
 // Constants
 // ---------------------------------------------------------------------------
 
-const MODEL_NAME = 'gemini-3.5-flash-lite';
+export const GEMINI_MODEL =
+  process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
 
 const SYSTEM_PROMPT =
   'You are DevGuard AI, an expert security and code-quality reviewer. ' +
@@ -219,7 +220,7 @@ async function callGemini(diff: string): Promise<unknown> {
 
   const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({
-    model: MODEL_NAME,
+    model: GEMINI_MODEL,
     systemInstruction: SYSTEM_PROMPT,
     generationConfig: {
       responseMimeType: 'application/json',

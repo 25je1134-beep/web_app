@@ -15,7 +15,7 @@ import { AuditLog } from '../models/AuditLog';
 import type { IFinding } from '../models/AuditLog';
 import { Repository } from '../models/Repository';
 import { GitHubService, GitHubApiError } from './GitHubService';
-import { GeminiService, GeminiError } from './GeminiService';
+import { GeminiService, GeminiError, GEMINI_MODEL } from './GeminiService';
 import type { Finding } from './GeminiService';
 import { formatReviewComment } from '../helpers/formatReviewComment';
 import { checkRateLimit } from '../helpers/rateLimit';
@@ -27,9 +27,6 @@ import { checkRateLimit } from '../helpers/rateLimit';
 const DIFF_CHAR_LIMIT = 50_000;
 const DIFF_TRUNCATION_NOTICE =
   '\n\n[DevGuard AI: diff truncated to 50 000 characters]';
-
-/** Must match the MODEL_NAME constant in GeminiService. */
-const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 // ---------------------------------------------------------------------------
 // Types
