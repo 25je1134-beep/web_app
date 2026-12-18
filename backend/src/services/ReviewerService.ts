@@ -29,7 +29,7 @@ const DIFF_TRUNCATION_NOTICE =
   '\n\n[DevGuard AI: diff truncated to 50 000 characters]';
 
 /** Must match the MODEL_NAME constant in GeminiService. */
-const GEMINI_MODEL = 'gemini-1.5-flash';
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 // ---------------------------------------------------------------------------
 // Types

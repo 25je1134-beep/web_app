@@ -53,7 +53,7 @@ class FindingSchemaError extends Error {
 // Constants
 // ---------------------------------------------------------------------------
 
-const MODEL_NAME = 'gemini-1.5-flash';
+const MODEL_NAME = 'gemini-3.5-flash-lite';
 
 const SYSTEM_PROMPT =
   'You are DevGuard AI, an expert security and code-quality reviewer. ' +

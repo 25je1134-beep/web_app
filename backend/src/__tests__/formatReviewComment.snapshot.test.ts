@@ -7,7 +7,7 @@ import { formatReviewComment } from '../helpers/formatReviewComment';
 import type { Finding } from '../services/GeminiService';
 
 const META = {
-  geminiModel: 'gemini-1.5-flash',
+  geminiModel: 'gemini-3.5-flash-lite',
   diffCharCount: 1234,
 };
 

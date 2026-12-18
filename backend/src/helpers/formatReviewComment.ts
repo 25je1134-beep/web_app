@@ -14,7 +14,7 @@ import type { Finding, Severity } from '../services/GeminiService';
 // ---------------------------------------------------------------------------
 
 export interface ReviewCommentMeta {
-  /** The Gemini model identifier, e.g. "gemini-1.5-flash". */
+  /** The Gemini model identifier, e.g. "gemini-3.5-flash-lite". */
   geminiModel: string;
   /** Number of characters in the diff that was reviewed. */
   diffCharCount: number;

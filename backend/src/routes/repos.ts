@@ -6,7 +6,7 @@ import { User } from '../models/User';
 import { GitHubService, GitHubApiError } from '../services/GitHubService';
 
 // Ensure the session type augmentation is loaded.
-import '../types/session';
+import type {} from '../types/session';
 
 const router = Router();
 

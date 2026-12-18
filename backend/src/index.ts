@@ -44,6 +44,7 @@ app.use(
 
 // 4. The webhook router captures its raw body before any JSON parsing.
 app.use('/api/webhooks', webhooksRouter);
+app.use('/webhooks', webhooksRouter);
 
 // 5. JSON body parser for non-webhook routes.
 app.use(express.json());

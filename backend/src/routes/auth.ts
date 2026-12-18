@@ -3,7 +3,7 @@ import { requireAuth } from '../middleware/requireAuth';
 import { User } from '../models/User';
 
 // Ensure the session type augmentation is loaded.
-import '../types/session';
+import type {} from '../types/session';
 
 const router = Router();
 const dashboardOrigin = process.env.DASHBOARD_ORIGIN || 'http://localhost:3000';

@@ -5,7 +5,7 @@ import { Repository } from '../models/Repository';
 import { AuditLog } from '../models/AuditLog';
 
 // Ensure the session type augmentation is loaded.
-import '../types/session';
+import type {} from '../types/session';
 
 const router = Router();
 

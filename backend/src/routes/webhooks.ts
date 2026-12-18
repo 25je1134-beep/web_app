@@ -1,7 +1,7 @@
 /**
  * webhooks.ts
  *
- * Mounts the GitHub webhook endpoint at POST /.
+ * Mounts the GitHub webhook endpoint at POST /github.
  *
  * Middleware order is critical:
  *   1. express.raw()    — captures the exact request bytes
@@ -53,7 +53,7 @@ function parseJsonBody(
 }
 
 router.post(
-  '/',
+  '/github',
   expressRaw({ type: 'application/json', limit: '1mb' }),
   verifySignature,
   parseJsonBody,

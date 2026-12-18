@@ -1,7 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 
-// Ensure the session type augmentation is loaded.
-import '../types/session';
+import type {} from '../types/session';
 
 /**
  * Rejects unauthenticated requests with HTTP 401.

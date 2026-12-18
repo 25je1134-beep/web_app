@@ -45,7 +45,7 @@ import { GeminiService } from '../services/GeminiService';
 import logsRouter from '../routes/logs';
 import webhooksRouter from '../routes/webhooks';
 
-import '../types/session';
+import type {} from '../types/session';
 
 const mockFetchDiff = GitHubService.fetchDiff as jest.MockedFunction<typeof GitHubService.fetchDiff>;
 const mockPostComment = GitHubService.postComment as jest.MockedFunction<typeof GitHubService.postComment>;
@@ -76,6 +76,7 @@ function buildApp() {
   );
 
   app.use('/api/webhooks', webhooksRouter);
+  app.use('/webhooks', webhooksRouter);
   app.use(expressJson());
   app.use('/api/logs', logsRouter);
 
@@ -168,16 +169,18 @@ async function postWebhook(opts: {
   repoFullName: string;
   deliveryId: string;
   action?: string;
+  event?: string;
+  path?: string;
 }) {
   const body = makeWebhookBody(opts);
   const bodyStr = JSON.stringify(body);
   const sig = signBody(bodyStr, WEBHOOK_SECRET);
 
   return supertest(app)
-    .post('/api/webhooks')
+    .post(opts.path ?? '/api/webhooks/github')
     .set('Content-Type', 'application/json')
     .set('x-hub-signature-256', sig)
-    .set('x-github-event', 'pull_request')
+    .set('x-github-event', opts.event ?? 'pull_request')
     .set('x-github-delivery', opts.deliveryId)
     .send(bodyStr);
 }
@@ -185,6 +188,18 @@ async function postWebhook(opts: {
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
 describe('Integration: full webhook pipeline', () => {
+  it('fallback webhook route accepts a valid signed request', async () => {
+    const res = await postWebhook({
+      repoFullName: 'acme/api',
+      deliveryId: 'del-fallback',
+      event: 'ping',
+      path: '/webhooks/github',
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ignored');
+  });
+
   it('full pipeline: valid signed webhook returns 200 and creates an AuditLog document', async () => {
     await seedRepoAndUser('acme/api');
 
